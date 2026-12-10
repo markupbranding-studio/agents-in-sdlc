@@ -16,6 +16,24 @@ const githubAdmonitionMapping = {
   CAUTION: 'caution',
 };
 
+// Markdown lesson screenshots should not all compete with the initial page load.
+// Keep their full-res assets intact while deferring off-screen images and allowing
+// the browser to decode them asynchronously.
+function rehypeLazyImages() {
+  return (tree) => {
+    const visit = (node) => {
+      if (node.type === 'element' && node.tagName === 'img') {
+        node.properties.loading = 'lazy';
+        node.properties.decoding = 'async';
+      }
+      if (node.children) {
+        node.children.forEach(visit);
+      }
+    };
+    visit(tree);
+  };
+}
+
 // https://astro.build/config
 export default defineConfig({
   site: 'https://github-samples.github.io',
@@ -25,6 +43,7 @@ export default defineConfig({
     remarkPlugins: [
       [remarkGithubAdmonitionsToDirectives, { mapping: githubAdmonitionMapping }],
     ],
+    rehypePlugins: [rehypeLazyImages],
   },
   integrations: [
     starlight({
