@@ -19,8 +19,11 @@ const githubAdmonitionMapping = {
 // Markdown lesson screenshots should not all compete with the initial page load.
 // Keep their full-res assets intact while deferring off-screen images and allowing
 // the browser to decode them asynchronously.
+/** @returns {(tree: import('hast').Root) => void} */
 function rehypeLazyImages() {
+  /** @param {import('hast').Root} tree */
   return (tree) => {
+    /** @param {import('hast').RootContent} node */
     const visit = (node) => {
       if (node.type === 'element' && node.tagName === 'img') {
         node.properties.loading = 'lazy';
